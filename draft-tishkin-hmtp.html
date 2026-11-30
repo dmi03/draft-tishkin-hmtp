@@ -28,26 +28,26 @@ downgrade to SMTP.  HMTP does not depend on SMTP, but an implementation
 can optionally fall back to SMTP when a peer does not support HMTP, so
 that it can be deployed incrementally alongside existing systems. 
     " name="description">
-<meta content="xml2rfc 3.34.1" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="email" name="keyword">
 <meta content="mail submission" name="keyword">
 <meta content="HTTP" name="keyword">
 <meta content="REST" name="keyword">
 <meta content="draft-tishkin-hmtp-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.1
-    Python 3.14.8
-    ConfigArgParse 1.8.0
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.1
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
     lxml 6.1.1
     natsort 8.4.0
-    platformdirs 4.12.2
+    platformdirs 4.14.7
     pycountry 24.6.1
     PyYAML 6.0.3
     requests 2.33.1
-    wcwidth 0.9.1
+    wcwidth 0.9.4
 -->
 <link href="draft-tishkin-hmtp.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1048,7 +1048,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1063,11 +1063,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">HMTP</td>
-<td class="right">October 2026</td>
+<td class="right">November 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Tishkin</td>
-<td class="center">Expires 20 April 2027</td>
+<td class="center">Expires 3 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1080,12 +1080,12 @@ svg {
 <dd class="internet-draft">draft-tishkin-hmtp-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-10-17" class="published">17 October 2026</time>
+<time datetime="2026-11-30" class="published">30 November 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-04-20">20 April 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-03">3 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1148,7 +1148,7 @@ that it can be deployed incrementally alongside existing systems.<a href="#secti
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 20 April 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 3 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -6261,6 +6261,17 @@ not on first contact and not against redirection to another host.
 The rule that temporary failures never cause a fallback to SMTP
 (<a href="#when-to-fall-back" class="auto internal xref">Section 10.1</a>) prevents an attacker from forcing a downgrade
 by blocking HTTPS connections.<a href="#section-14.2-2" class="pilcrow">¶</a></p>
+<p id="section-14.2-3">The same exposure applies to key records.  The Sending Domain is
+established by the key record that the Receiving Server retrieves
+from DNS (<a href="#signing-keys" class="auto internal xref">Section 8.1</a>).  If DNS responses are not
+authenticated, an attacker who can modify the responses seen by a
+Receiving Server can substitute a key record that it controls, and
+sign requests that the Receiving Server accepts as originating from
+the legitimate Sending Domain, including their alignment with the
+Envelope Sender (<a href="#alignment" class="auto internal xref">Section 8.4</a>).  This is the exposure of DKIM
+<span>[<a href="#RFC6376" class="cite xref">RFC6376</a>]</span> to forged key records.  The recommendations above,
+DNSSEC signing and validation, therefore also apply to the retrieval
+of key records.<a href="#section-14.2-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-replay">
