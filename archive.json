@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-01T14:07:56.055219+00:00",
+  "timestamp": "2026-12-08T09:43:26.008081+00:00",
   "repo": "dmi03/draft-tishkin-hmtp",
   "labels": [
     {
@@ -68,6 +68,22 @@
       "body": "Section 12 leaves reputation to local policy, and Section 12.6 notes that a structured abuse-report endpoint identifies which domain is responsible for a request, not that the request is legitimate, and new domains are cheap. I would like to propose an anti-abuse capability and discuss whether it belongs in this draft or in a separate extension.\n\nSketch (two parts, which could be split):\n\n1. **Proof-of-work stamps**\n    -  A stamp per Envelope Recipient, bound to the Sending Domain, the recipient and the Transfer Identifier. Because retries reuse the same Transfer Identifier, a retry can reuse the same stamp.\n    - The required difficulty is advertised in the Capabilities Document, and can be higher for domains without history (Section 12.2 already suggests caution toward them).\n    - Optionally, a reply token that the sender includes so that a recipient can answer without a stamp, which keeps conversations free.\n    - A new problem type (\"stamp required\"), registered in the HMTP Problem Types registry.\n    - Not must-understand: servers that do not know it ignore it, and it is not forwarded over SMTP (Section 10.1).\n\n2. **Signed abuse reports**\n    - A \"reports\"-style endpoint for complaints, signed like other requests and correlated with a Message the recipient domain sent. Existing ARF reports are sent as ordinary Messages today.\n\nKnown limits: proof-of-work is a brake rather than a wall (see Laurie and Clayton, \"Proof-of-Work Proves Not to Work\"), and low-power legitimate senders pay the same cost as spammers unless the difficulty adapts.\n\nOpen questions:\n- *Base draft, appendix, or separate extension?*\n- *Is a new problem type acceptable,  or should \"policy-rejected\" be reused?*\n- *Is proof-of-work worth it compared to reputation and abuse reports alone?*\n- *Cost per recipient, or per request?*\n\nI can write the text if this direction is of interest.",
       "createdAt": "2026-11-23T19:30:11Z",
       "updatedAt": "2026-11-23T19:30:11Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 3,
+      "id": "I_kwDOUwvZ1s8AAAABlxcm7A",
+      "title": "Downgrade policy: how can a provider hosting many domains set it per customer?",
+      "url": "https://github.com/dmi03/draft-tishkin-hmtp/issues/3",
+      "state": "OPEN",
+      "author": "Guillaume0001",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "The downgrade policy is carried by the Capabilities Document, which belongs to a host, and the Downgrade Policy section states that its policy applies to all domains that use the host. I would like to check how this is meant to work for a provider that hosts many domains, because I see three situations where a single policy per host seems limiting:\n\n1. Different readiness. One customer wants \"enforce\", another is still testing and should have \"none\" or a short maxAge. The Deployment section recommends starting with a short maxAge, which only helps if each domain can choose.\n2. Opt-in. A provider that publishes \"enforce\" for its host enforces it for all of its customers, including those that did not ask for it.\n3. Exit. The exit procedure has the domain publish \"none\" (or a maxAge of 0) through its host and keep its SVCB records for the previous maxAge. With one document for all customers, a single customer cannot get \"none\" unless the provider weakens the policy for everyone. If a domain stops using HMTP, or moves to a provider without HMTP, while Sending Servers still hold an unexpired \"enforce\", mail to it is deferred and eventually fails with a DSN, for up to one year after the last retrieval.\n\nOne way I can see to get per-domain behavior without changing the protocol: the provider gives each customer its own TargetName (for example customer1.hmtp.provider.example, all pointing to the same server, a wildcard certificate). The Capabilities Document is retrieved from the target host and the certificate is validated against the TargetName, so the server can return a different \"policy\" per Host header. Is that the intended approach? If so, a short note in the Deployment section would help, for example that a provider that needs different policies for its customers SHOULD use a distinct TargetName for each.\n\nIf it is not intended, the alternatives I see both have costs. A per-domain member in the doument would publicly list the customer domains, since the document is retrieved without authentication. A policy fetched from the domain itself, as MTA-STS does, would require a certificate for each domain name, which removes the benefit described in the Deployment section.\nA policy published in DNS (a TXT record, or a new SvcParamKey on the SVCB record) would be per domain by construction, but a forged \"enforce\" blocks SMTP fallback for up to a year, and a forged \"none\" removes protection, so it would only be usable when the answer is DNSSEC-validated.\n\nI can write a pull request for the note if you think it is useful.",
+      "createdAt": "2026-12-06T16:51:41Z",
+      "updatedAt": "2026-12-06T16:51:41Z",
       "closedAt": null,
       "comments": []
     }
